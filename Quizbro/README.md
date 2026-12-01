@@ -11,7 +11,6 @@ The supplied Adsterra zones are wired into the site:
 - 300×250: above each question.
 - 468×60 on wider screens or 320×50 on mobile: above each Next button.
 - 160×300 and 160×600: desktop quiz page side rails.
-- 320×50: sticky mobile quiz-page placement.
 
 Question placements are cleared and recreated for every new question, requesting a fresh ad impression from the zone. Ad delivery and impression reporting depend on the ad provider and browser settings.
 

@@ -24,24 +24,37 @@ if(grid){
 }
 function mountAd(slot,zone){
  if(!slot||!zone)return;
- const holder=document.createElement('div');holder.className='ad-embed';holder.style.width=`${zone.width}px`;holder.style.height=`${zone.height}px`;
- slot.replaceChildren(holder);slot.dataset.impression=String((Number(slot.dataset.impression)||0)+1);
+ const holder=document.createElement('div');holder.className='ad-embed';
+ holder.style.width=`${zone.width}px`;holder.style.height=`${zone.height}px`;
+ holder.style.position='absolute';holder.style.left='50%';holder.style.top='0';holder.style.transformOrigin='top center';
+ slot._adResizeObserver?.disconnect();
+ const fit=()=>{const currentScale=Math.min(1,(slot.clientWidth||window.innerWidth-24)/zone.width);holder.style.transform=`translateX(-50%) scale(${currentScale})`;slot.style.height=`${Math.ceil(zone.height*currentScale)}px`};
+ slot.classList.add('ad-loaded');slot.style.position='relative';slot.style.minHeight='0';
+ slot.replaceChildren(holder);fit();
+ if('ResizeObserver' in window){slot._adResizeObserver=new ResizeObserver(fit);slot._adResizeObserver.observe(slot)}
+ slot.dataset.impression=String((Number(slot.dataset.impression)||0)+1);
  adQueue=adQueue.then(()=>new Promise(resolve=>{
    window.atOptions={key:zone.key,format:'iframe',height:zone.height,width:zone.width,params:{}};
    const script=document.createElement('script');script.dataset.cfasync='false';script.src=`https://bauval.org/22/${zone.key}`;script.async=false;
-   let settled=false;const finish=()=>{if(settled)return;settled=true;resolve()};script.onload=finish;script.onerror=finish;setTimeout(finish,2500);holder.appendChild(script);
+   let settled=false;const finish=()=>{if(settled)return;settled=true;resolve()};script.onload=finish;script.onerror=finish;holder.appendChild(script);
  }));
 }
-function initializeStaticAds(){document.querySelectorAll('[data-ad-kind="leaderboard"]').forEach(slot=>mountAd(slot,adZones.banner728));}
+function responsiveBanner(slot){
+ const width=slot.clientWidth||window.innerWidth;
+ if(width>=728)return adZones.banner728;
+ if(width>=468)return adZones.banner468;
+ return adZones.banner320;
+}
+function initializeStaticAds(){document.querySelectorAll('[data-ad-kind="leaderboard"]').forEach(slot=>mountAd(slot,responsiveBanner(slot)));}
 function refreshQuestionAds(){
  const qtop=document.querySelector('[data-ad-kind="question-top"]');
  const qnext=document.querySelector('[data-ad-kind="question-next"]');
  mountAd(qtop,adZones.box300);
- const nextZone=matchMedia('(max-width: 600px)').matches?adZones.banner320:adZones.banner468;
- mountAd(qnext,nextZone);
- document.querySelectorAll('[data-ad-kind="rail-tall"]').forEach(slot=>mountAd(slot,adZones.rail600));
- document.querySelectorAll('[data-ad-kind="rail-short"]').forEach(slot=>mountAd(slot,adZones.rail300));
- const mobile=document.querySelector('[data-ad-kind="mobile-banner"]');if(mobile)mountAd(mobile,adZones.banner320);
+ mountAd(qnext,(qnext?.clientWidth||window.innerWidth)>=468?adZones.banner468:adZones.banner320);
+ if(window.innerWidth>1100){
+   document.querySelectorAll('[data-ad-kind="rail-tall"]').forEach(slot=>mountAd(slot,adZones.rail600));
+   document.querySelectorAll('[data-ad-kind="rail-short"]').forEach(slot=>mountAd(slot,adZones.rail300));
+ }
 }
 function qProgress(n,current){return Array.from({length:n},(_,i)=>`<span class="${i<=current?'done':''}"></span>`).join('')}
 function startQuiz(id){activeQuiz=quizzes.find(q=>q.id===id);if(!activeQuiz)return;questionIndex=0;score=0;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}
@@ -66,8 +79,8 @@ function renderResult(){
 }
 function escapeAttr(s){return s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 const menu=document.querySelector('.menu-toggle');if(menu){menu.addEventListener('click',()=>{const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('mobile-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.main-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.main-nav').classList.remove('mobile-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}))}
-initializeStaticAds();
 if(window.QUIZ_PAGE_ID){
  const selected=quizzes.find(q=>q.id===window.QUIZ_PAGE_ID);
  if(selected){document.title=`${selected.title} Quiz — QuizBro`;startQuiz(selected.id)}
 }
+initializeStaticAds();
