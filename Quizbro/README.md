@@ -14,6 +14,10 @@ The supplied Adsterra zones are wired into the site:
 
 Question placements are cleared and recreated for every new question, requesting a fresh ad impression from the zone. Ad delivery and impression reporting depend on the ad provider and browser settings.
 
+## Analytics
+
+Google Tag Manager container `GTM-5ZM4VL6B` is loaded on the library, quiz, and legal pages through `analytics.js`. Configure and publish a Google Analytics tag in that container with the correct measurement ID to receive Analytics data.
+
 ## Content and contact
 
 Quiz content is in `quizzes.js`; shared behavior is in `app.js`. Individual pages are in `quizzes/`. Images load from Unsplash. Contact: `thevasudevcontact@gmail.com`.
