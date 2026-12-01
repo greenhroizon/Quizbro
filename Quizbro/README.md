@@ -1,21 +1,22 @@
 # QuizBro
 
-A responsive, static quiz website. The site has no build step and is ready to deploy as a static project on Vercel.
+A responsive static quiz website, ready to deploy on Vercel with no build step. Each of the 20 quizzes has its own page and contains 20 questions.
 
-## Adsterra setup
+## Ad placements
 
-The interface reserves one banner placement in the quiz library and two placements inside each quiz question. Adsterra provides unique embed code for each ad zone. Paste the zone's publisher embed code into the matching `.ad-slot` placement in `index.html` or `app.js`:
+The supplied Adsterra zones are wired into the site:
 
-- `library-banner` — library banner
-- `question-top` — above each question
-- `next-question` — immediately above the next-question control
+- Social bar: site-wide.
+- 728×90: quiz library and each quiz page.
+- 300×250: above each question.
+- 468×60 on wider screens or 320×50 on mobile: above each Next button.
+- 160×300 and 160×600: desktop quiz page side rails.
+- 320×50: sticky mobile quiz-page placement.
 
-The site currently shows an ad placeholder in each position because publisher zone code is account-specific. Use Adsterra's responsive banner format and check their current placement and consent requirements before publishing ads.
+Question placements are cleared and recreated for every new question, requesting a fresh ad impression from the zone. Ad delivery and impression reporting depend on the ad provider and browser settings.
 
-## Content
+## Content and contact
 
-The 20 quiz sets and their 20 questions each are in `quizzes.js`. Questions, score and explanations run in the browser. Images are loaded from Unsplash image URLs.
+Quiz content is in `quizzes.js`; shared behavior is in `app.js`. Individual pages are in `quizzes/`. Images load from Unsplash. Contact: `thevasudevcontact@gmail.com`.
 
-## Contact and policies
-
-The contact email is `thevasudevcontact@gmail.com`. Privacy, Terms, Cookies and Disclaimer pages are linked in the footer.
+Privacy, Terms, Cookies, and Disclaimer pages are linked in the site footer.
