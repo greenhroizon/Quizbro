@@ -4,9 +4,8 @@ A responsive static quiz website, ready to deploy on Vercel with no build step. 
 
 ## Ad placements
 
-Adsterra banner and social-bar placements use the publisher zones configured in `adsterra.js`:
+Adsterra banner placements use the publisher zones configured in `adsterra.js`. The Social Bar/interstitial script has been removed to prevent unexpected overlays or navigation:
 
-- Social bar: site-wide.
 - 300×250: above each question and alternating in blog articles.
 - 468×60 or 320×50: above each Next button and alternating in blog articles.
 - 728×90: library and blog header.
