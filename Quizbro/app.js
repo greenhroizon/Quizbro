@@ -1,15 +1,14 @@
 const grid=document.getElementById('quiz-grid');
 const search=document.getElementById('search');
 let category='All',query='',activeQuiz=null,questionIndex=0,score=0,answered=false;
-const adZones={
-  banner468:{key:'0ab8bca839f712f79acda0ab361eb730',width:468,height:60},
-  box300:{key:'a52588f5baa2828f9aa1cbf550523ebd',width:300,height:250},
-  rail600:{key:'8941d5f8da3639fe3ebad92b1d2e4abb',width:160,height:600},
-  rail300:{key:'7ae54c7c00284bc3bda6df19a2c5e183',width:160,height:300},
-  banner320:{key:'1ab06585765ddf15727f29d0fcba9b91',width:320,height:50},
-  banner728:{key:'db0232abaa8ed93887bf972180a0d1e7',width:728,height:90}
-};
-let adQueue=Promise.resolve();
+function mountMyBidBanner(slot,id,width,height){
+ if(!slot)return;
+ const banner=document.createElement('div');banner.dataset.bannerId=id;banner.style.width=`${width}px`;banner.style.height=`${height}px`;banner.style.transformOrigin='top center';banner.style.margin='0 auto';
+ const fit=()=>{const scale=Math.min(1,(slot.clientWidth||window.innerWidth-24)/width);banner.style.transform=`scale(${scale})`;slot.style.height=`${Math.ceil(height*scale)}px`};
+ slot._mybidObserver?.disconnect();slot.classList.add('ad-loaded');slot.replaceChildren(banner);fit();
+ if('ResizeObserver' in window){slot._mybidObserver=new ResizeObserver(fit);slot._mybidObserver.observe(slot)}
+}
+function reloadMyBid(){if(typeof window.refreshMyBidAds==='function')window.refreshMyBidAds()}
 function renderCards(){
  if(!grid)return;
  const list=quizzes.filter(q=>(category==='All'||q.category===category)&&q.title.toLowerCase().includes(query));
@@ -22,39 +21,11 @@ if(grid){
  search.addEventListener('input',()=>{query=search.value.trim().toLowerCase();renderCards()});
  renderCards();
 }
-function mountAd(slot,zone){
- if(!slot||!zone)return;
- const holder=document.createElement('div');holder.className='ad-embed';
- holder.style.width=`${zone.width}px`;holder.style.height=`${zone.height}px`;
- holder.style.position='absolute';holder.style.left='50%';holder.style.top='0';holder.style.transformOrigin='top center';
- slot._adResizeObserver?.disconnect();
- const fit=()=>{const currentScale=Math.min(1,(slot.clientWidth||window.innerWidth-24)/zone.width);holder.style.transform=`translateX(-50%) scale(${currentScale})`;slot.style.height=`${Math.ceil(zone.height*currentScale)}px`};
- slot.classList.add('ad-loaded');slot.style.position='relative';slot.style.minHeight='0';
- slot.replaceChildren(holder);fit();
- if('ResizeObserver' in window){slot._adResizeObserver=new ResizeObserver(fit);slot._adResizeObserver.observe(slot)}
- slot.dataset.impression=String((Number(slot.dataset.impression)||0)+1);
- adQueue=adQueue.then(()=>new Promise(resolve=>{
-   window.atOptions={key:zone.key,format:'iframe',height:zone.height,width:zone.width,params:{}};
-   const script=document.createElement('script');script.dataset.cfasync='false';script.src=`https://bauval.org/22/${zone.key}`;script.async=false;
-   let settled=false;const finish=()=>{if(settled)return;settled=true;resolve()};script.onload=finish;script.onerror=finish;holder.appendChild(script);
- }));
-}
-function responsiveBanner(slot){
- const width=slot.clientWidth||window.innerWidth;
- if(width>=728)return adZones.banner728;
- if(width>=468)return adZones.banner468;
- return adZones.banner320;
-}
-function initializeStaticAds(){document.querySelectorAll('[data-ad-kind="leaderboard"]').forEach(slot=>mountAd(slot,responsiveBanner(slot)));}
+function initializeStaticAds(){document.querySelectorAll('[data-ad-kind="leaderboard"]').forEach(slot=>mountMyBidBanner(slot,'2032878',300,100));}
 function refreshQuestionAds(){
- const qtop=document.querySelector('[data-ad-kind="question-top"]');
- const qnext=document.querySelector('[data-ad-kind="question-next"]');
- mountAd(qtop,adZones.box300);
- mountAd(qnext,(qnext?.clientWidth||window.innerWidth)>=468?adZones.banner468:adZones.banner320);
- if(window.innerWidth>1100){
-   document.querySelectorAll('[data-ad-kind="rail-tall"]').forEach(slot=>mountAd(slot,adZones.rail600));
-   document.querySelectorAll('[data-ad-kind="rail-short"]').forEach(slot=>mountAd(slot,adZones.rail300));
- }
+ mountMyBidBanner(document.querySelector('[data-ad-kind="question-top"]'),'2032876',300,250);
+ mountMyBidBanner(document.querySelector('[data-ad-kind="question-next"]'),'2032878',300,100);
+ reloadMyBid();
 }
 function qProgress(n,current){return Array.from({length:n},(_,i)=>`<span class="${i<=current?'done':''}"></span>`).join('')}
 function startQuiz(id){activeQuiz=quizzes.find(q=>q.id===id);if(!activeQuiz)return;questionIndex=0;score=0;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}

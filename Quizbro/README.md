@@ -4,15 +4,17 @@ A responsive static quiz website, ready to deploy on Vercel with no build step. 
 
 ## Ad placements
 
-The supplied Adsterra zones are wired into the site:
+MyBid banner and web-push placements are wired into the site:
 
-- Social bar: site-wide.
-- 728×90: quiz library and each quiz page.
-- 300×250: above each question.
-- 468×60 on wider screens or 320×50 on mobile: above each Next button.
-- 160×300 and 160×600: desktop quiz page side rails.
+- Web push: site-wide, with the supplied `tEI7Mh.js` service worker at the site root.
+- Banner `2032876` (300×250): above each question and alternating in blog articles.
+- Banner `2032878` (300×100): library, quiz-page banner, above each Next button, blog header and alternating in articles.
 
-Question placements are cleared and recreated for every new question, requesting a fresh ad impression from the zone. Ad delivery and impression reporting depend on the ad provider and browser settings.
+Question placements are recreated for each new question. Ad delivery depends on the MyBid script and browser settings.
+
+## Blog
+
+The blog section contains 15 original articles, each published as its own page. Each article page has a responsive leaderboard plus 12 in-article ad placements. Article content lives in `blog-data.js`; page rendering and ad placements are in `blog.js`.
 
 ## Analytics
 
