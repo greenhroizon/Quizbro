@@ -20,4 +20,3 @@ window.loadAdsterraSlot=loadAdsterraSlot;
 function responsiveBanner(slot){const width=slot.clientWidth||innerWidth;if(width>=728)return'banner728';if(width>=468)return'banner468';return'banner320'}
 document.querySelectorAll('[data-adsterra-zone="auto-banner"], [data-blog-leaderboard]').forEach(slot=>slot.dataset.adsterraZone=responsiveBanner(slot));
 document.querySelectorAll('[data-adsterra-zone]').forEach(loadAdsterraSlot);
-const social=document.createElement('script');social.dataset.cfasync='false';social.src='https://bauval.org/14/be913b773e75bfb248aa68f4d5a7dc23';document.body.appendChild(social);
