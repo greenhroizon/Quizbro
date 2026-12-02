@@ -1,14 +1,7 @@
 const grid=document.getElementById('quiz-grid');
 const search=document.getElementById('search');
 let category='All',query='',activeQuiz=null,questionIndex=0,score=0,answered=false;
-function mountMyBidBanner(slot,id,width,height){
- if(!slot)return;
- const banner=document.createElement('div');banner.dataset.bannerId=id;banner.style.width=`${width}px`;banner.style.height=`${height}px`;banner.style.transformOrigin='top center';banner.style.margin='0 auto';
- const fit=()=>{const scale=Math.min(1,(slot.clientWidth||window.innerWidth-24)/width);banner.style.transform=`scale(${scale})`;slot.style.height=`${Math.ceil(height*scale)}px`};
- slot._mybidObserver?.disconnect();slot.classList.add('ad-loaded');slot.replaceChildren(banner);fit();
- if('ResizeObserver' in window){slot._mybidObserver=new ResizeObserver(fit);slot._mybidObserver.observe(slot)}
-}
-function reloadMyBid(){if(typeof window.refreshMyBidAds==='function')window.refreshMyBidAds()}
+function mountAdsterraBanner(slot,zone){if(!slot)return;slot.dataset.adsterraZone=zone;slot.classList.remove('ad-loaded');if(window.loadAdsterraSlot)window.loadAdsterraSlot(slot)}
 function renderCards(){
  if(!grid)return;
  const list=quizzes.filter(q=>(category==='All'||q.category===category)&&q.title.toLowerCase().includes(query));
@@ -21,11 +14,11 @@ if(grid){
  search.addEventListener('input',()=>{query=search.value.trim().toLowerCase();renderCards()});
  renderCards();
 }
-function initializeStaticAds(){document.querySelectorAll('[data-ad-kind="leaderboard"]').forEach(slot=>mountMyBidBanner(slot,'2032878',300,100));}
+function initializeStaticAds(){document.querySelectorAll('[data-ad-kind="leaderboard"]').forEach(slot=>mountAdsterraBanner(slot,'auto-banner'));}
 function refreshQuestionAds(){
- mountMyBidBanner(document.querySelector('[data-ad-kind="question-top"]'),'2032876',300,250);
- mountMyBidBanner(document.querySelector('[data-ad-kind="question-next"]'),'2032878',300,100);
- reloadMyBid();
+ const qtop=document.querySelector('[data-ad-kind="question-top"]');const qnext=document.querySelector('[data-ad-kind="question-next"]');
+ mountAdsterraBanner(qtop,'box300');mountAdsterraBanner(qnext,(qnext?.clientWidth||window.innerWidth)>=468?'banner468':'banner320');
+ if(window.innerWidth>1100){document.querySelectorAll('[data-ad-kind="rail-tall"]').forEach(slot=>mountAdsterraBanner(slot,'rail600'));document.querySelectorAll('[data-ad-kind="rail-short"]').forEach(slot=>mountAdsterraBanner(slot,'rail300'))}
 }
 function qProgress(n,current){return Array.from({length:n},(_,i)=>`<span class="${i<=current?'done':''}"></span>`).join('')}
 function startQuiz(id){activeQuiz=quizzes.find(q=>q.id===id);if(!activeQuiz)return;questionIndex=0;score=0;renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}
